@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellness Hub — Monthly Editor</title>
+<style>
+:root {
+  --navy: #1a2b5e;
+  --navy-dark: #111d42;
+  --green: #059669;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-600: #475569;
+  --gray-800: #1e293b;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); background: var(--gray-50); color: var(--gray-800); }
+
+.top-bar {
+  background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+  color: white;
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+.top-bar h1 { font-size: 1.1rem; font-weight: 800; }
+.top-bar .subtitle { font-size: 0.78rem; opacity: 0.7; margin-top: 0.15rem; }
+.top-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.btn {
+  padding: 0.65rem 1.25rem;
+  border: none; border-radius: 8px;
+  font-family: var(--font); font-weight: 700; font-size: 0.85rem;
+  cursor: pointer; transition: opacity 0.15s, transform 0.12s;
+}
+.btn:active { opacity: 0.85; transform: scale(0.97); }
+.btn-publish { background: #16a34a; color: white; }
+.btn-download { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+.btn-setup { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.25); font-size: 0.78rem; }
+
+.layout { display: flex; min-height: calc(100vh - 70px); }
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: white;
+  border-right: 1px solid var(--gray-200);
+  padding: 1rem 0;
+  position: sticky;
+  top: 70px;
+  height: calc(100vh - 70px);
+  overflow-y: auto;
+}
+.nav-item {
+  display: block; width: 100%;
+  padding: 0.7rem 1.25rem;
+  border: none; background: none;
+  font-family: var(--font); font-size: 0.88rem; font-weight: 600;
+  text-align: left; cursor: pointer; color: var(--gray-600);
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+}
+.nav-item:hover { background: var(--gray-50); color: var(--navy); }
+.nav-item.active { background: #eff6ff; color: var(--navy); border-left-color: var(--navy); }
+.nav-section { padding: 0.75rem 1.25rem 0.25rem; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; }
+
+.main { flex: 1; padding: 2rem; max-width: 760px; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.panel-title {
+  font-size: 1.25rem; font-weight: 800; color: var(--navy);
+  margin-bottom: 0.35rem;
+}
+.panel-sub { font-size: 0.85rem; color: var(--gray-600); margin-bottom: 1.5rem; line-height: 1.5; }
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border: 1px solid var(--gray-200);
+}
+.card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-600); margin-bottom: 1rem; }
+
+.field { margin-bottom: 1.1rem; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: block; font-size: 0.78rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--gray-600); margin-bottom: 0.35rem;
+}
+.field input, .field textarea, .field select {
+  width: 100%; padding: 0.65rem 0.85rem;
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  font-family: var(--font); font-size: 0.9rem; color: var(--gray-800);
+  background: white; outline: none; transition: border-color 0.15s;
+}
+.field input:focus, .field textarea:focus { border-color: var(--navy); }
+.field textarea { resize: vertical; min-height: 85px; line-height: 1.55; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+.field-hint { font-size: 0.75rem; color: #94a3b8; margin-top: 0.3rem; }
+
+.session-card {
+  background: var(--gray-50); border: 1.5px solid var(--gray-200);
+  border-radius: 10px; padding: 1.1rem; margin-bottom: 1rem;
+}
+.session-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--navy); margin-bottom: 0.85rem; }
+
+.list-item { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: flex-start; }
+.list-item input {
+  flex: 1; padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  font-family: var(--font); font-size: 0.88rem; outline: none;
+}
+.list-item input:focus { border-color: var(--navy); }
+.remove-btn {
+  background: #fee2e2; color: #dc2626; border: none;
+  border-radius: 6px; width: 34px; height: 36px;
+  cursor: pointer; font-size: 0.95rem; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.add-btn {
+  background: var(--gray-50); border: 1.5px dashed var(--gray-200);
+  border-radius: 8px; padding: 0.6rem; width: 100%;
+  font-family: var(--font); font-size: 0.85rem; color: var(--gray-600);
+  cursor: pointer; margin-top: 0.25rem; font-weight: 600;
+}
+.add-btn:hover { background: var(--gray-100); }
+
+.section-row {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.75rem; background: var(--gray-50);
+  border: 1.5px solid var(--gray-200); border-radius: 10px; margin-bottom: 0.5rem;
+}
+.section-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--navy); cursor: pointer; flex-shrink: 0; }
+.section-row input[type=text] { flex: 1; padding: 0.4rem 0.6rem; border: 1.5px solid var(--gray-200); border-radius: 6px; font-family: var(--font); font-size: 0.88rem; font-weight: 600; }
+.section-row input[type=text]:focus { border-color: var(--navy); outline: none; }
+.icon-input { width: 52px !important; text-align: center; font-size: 1.1rem; flex: none !important; }
+.color-input { width: 42px; height: 34px; border: none; border-radius: 6px; cursor: pointer; padding: 2px; flex-shrink: 0; }
+
+.tip {
+  background: #eff6ff; border-left: 3px solid #2563eb;
+  border-radius: 0 8px 8px 0; padding: 0.75rem 1rem;
+  font-size: 0.82rem; color: #1e40af; margin-bottom: 1.25rem; line-height: 1.5;
+}
+.success-banner {
+  display: none; background: #dcfce7; border: 1px solid #86efac;
+  border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  font-size: 0.88rem; color: #15803d; font-weight: 600;
+}
+.error-banner {
+  display: none; background: #fee2e2; border: 1px solid #fca5a5;
+  border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  font-size: 0.88rem; color: #dc2626; font-weight: 600; line-height: 1.5;
+}
+
+/* SETUP MODAL */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55); z-index: 500;
+  align-items: center; justify-content: center; padding: 1rem;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: white; border-radius: 16px; width: 100%; max-width: 520px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25); overflow: hidden;
+}
+.modal-header {
+  background: var(--navy); color: white;
+  padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;
+}
+.modal-header h2 { font-size: 1rem; font-weight: 700; }
+.modal-close { background: rgba(255,255,255,0.15); border: none; border-radius: 50%; width: 30px; height: 30px; color: white; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+.modal-body { padding: 1.5rem; }
+.modal-body p { font-size: 0.88rem; color: var(--gray-600); line-height: 1.6; margin-bottom: 1rem; }
+.modal-body ol { padding-left: 1.25rem; }
+.modal-body ol li { font-size: 0.88rem; color: var(--gray-600); line-height: 1.6; margin-bottom: 0.5rem; }
+.modal-body a { color: var(--navy); font-weight: 600; }
+.modal-body .field { margin-top: 1rem; }
+.modal-footer { padding: 1rem 1.5rem 1.5rem; display: flex; gap: 0.75rem; }
+.btn-modal-save { flex: 1; padding: 0.75rem; background: var(--navy); color: white; border: none; border-radius: 8px; font-family: var(--font); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+.btn-modal-cancel { padding: 0.75rem 1rem; background: var(--gray-100); color: var(--gray-800); border: none; border-radius: 8px; font-family: var(--font); font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+
+@media (max-width: 640px) {
+  .sidebar { display: none; }
+  .main { padding: 1.25rem; }
+  .field-row { grid-template-columns: 1fr; }
+  .top-bar { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1>✏️ Wellness Hub Editor</h1>
+    <div class="subtitle">Monthly content editor — only you see this</div>
+  </div>
+  <div class="top-actions">
+    <button class="btn btn-setup" onclick="openSetup()">⚙️ GitHub Setup</button>
+    <button class="btn btn-download" onclick="downloadHub()">⬇️ Download Hub File</button>
+    <button class="btn btn-publish" onclick="publishToGitHub()">🚀 Publish Live</button>
+  </div>
+</div>
+
+<div id="success-banner" class="success-banner" style="margin:1rem 2rem 0;display:none;">✅ Published! Your hub is live. Changes may take up to 60 seconds to appear.</div>
+<div id="error-banner" class="error-banner" style="margin:1rem 2rem 0;display:none;"></div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <div class="nav-section">Content</div>
+    <button class="nav-item active" onclick="showPanel('panel-home',this)">🏠 Month Header</button>
+    <button class="nav-item" onclick="showPanel('panel-tableside',this)">🗓 Tableside Activity</button>
+    <button class="nav-item" onclick="showPanel('panel-lunch',this)">⚡ Lunch &amp; Learn</button>
+    <button class="nav-item" onclick="showPanel('panel-resources',this)">📄 Resources</button>
+    <button class="nav-item" onclick="showPanel('panel-coaching',this)">💙 Health Coaching</button>
+    <button class="nav-item" onclick="showPanel('panel-safety',this)">🛡 Safety Month</button>
+    <button class="nav-item" onclick="showPanel('panel-mens',this)">❤️ Men's Health</button>
+    <button class="nav-item" onclick="showPanel('panel-announce',this)">📢 Announcements</button>
+    <div class="nav-section">Settings</div>
+    <button class="nav-item" onclick="showPanel('panel-sections',this)">🎨 Section Buttons</button>
+    <button class="nav-item" onclick="showPanel('panel-contact',this)">📞 Contact Info</button>
+  </nav>
+
+  <div class="main">
+
+    <div id="panel-home" class="panel active">
+      <div class="panel-title">Month Header</div>
+      <div class="panel-sub">The big banner at the top of the hub. Update this every month.</div>
+      <div class="card">
+        <div class="field"><label>Month Title</label><input type="text" id="a-month-title" placeholder="What's Happening in June"></div>
+        <div class="field"><label>Theme Line <span style="font-weight:400;text-transform:none;letter-spacing:0">(small text under title)</span></label><input type="text" id="a-theme" placeholder="Strength · Safety · Awareness"></div>
+        <div class="field"><label>Description Paragraph</label><textarea id="a-description" placeholder="This month we're focusing on..."></textarea></div>
+      </div>
+    </div>
+
+    <div id="panel-tableside" class="panel">
+      <div class="panel-title">Tableside Activity</div>
+      <div class="panel-sub">Update the activity info and session times. The calendar event is what shows up in employees' phone calendars when they tap "Add to My Calendar."</div>
+      <div class="card">
+        <div class="card-title">Activity Info</div>
+        <div class="field"><label>Section Button Label</label><input type="text" id="a-tableside-title"></div>
+        <div class="field"><label>Activity Name</label><input type="text" id="a-tableside-activity-title"></div>
+        <div class="field"><label>Description</label><textarea id="a-tableside-desc"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Session 1</div>
+        <div class="session-card">
+          <div class="field-row">
+            <div class="field"><label>Day &amp; Date (how it shows on screen)</label><input type="text" id="a-s1-day" placeholder="Tuesday, June 16"></div>
+            <div class="field"><label>Location</label><input type="text" id="a-s1-loc" placeholder="Bldg. 7 Breakroom"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Display Times</label><input type="text" id="a-s1-times" placeholder="10:30–11:30am & 2:30–3:30pm"></div>
+            <div class="field"><label>Calendar Date <span style="font-weight:400;text-transform:none;letter-spacing:0">(YYYYMMDD)</span></label><input type="text" id="a-s1-date" placeholder="20260616"><div class="field-hint">Example: June 16, 2026 = 20260616</div></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Start Time <span style="font-weight:400;text-transform:none;letter-spacing:0">(24hr, e.g. 10:30)</span></label><input type="text" id="a-s1-start" placeholder="10:30"></div>
+            <div class="field"><label>End Time <span style="font-weight:400;text-transform:none;letter-spacing:0">(24hr, e.g. 15:30)</span></label><input type="text" id="a-s1-end" placeholder="15:30"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Session 2</div>
+        <div class="session-card">
+          <div class="field-row">
+            <div class="field"><label>Day &amp; Date</label><input type="text" id="a-s2-day" placeholder="Thursday, June 18"></div>
+            <div class="field"><label>Location</label><input type="text" id="a-s2-loc" placeholder="Bldg. 40 Breakroom"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Display Times</label><input type="text" id="a-s2-times" placeholder="10:30–11:30am & 2:30–3:30pm"></div>
+            <div class="field"><label>Calendar Date (YYYYMMDD)</label><input type="text" id="a-s2-date" placeholder="20260618"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Start Time (24hr)</label><input type="text" id="a-s2-start" placeholder="10:30"></div>
+            <div class="field"><label>End Time (24hr)</label><input type="text" id="a-s2-end" placeholder="15:30"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📅 What Goes Into Their Phone Calendar</div>
+        <div class="tip">This is what employees see when they open their calendar app after tapping "Add to My Calendar."</div>
+        <div class="field"><label>Event Title</label><input type="text" id="a-cal-title" placeholder="Tableside Activity: Tension Relief"></div>
+        <div class="field"><label>Location in Calendar</label><input type="text" id="a-cal-loc" placeholder="Bldg. 7 & 40 Breakrooms"></div>
+        <div class="field"><label>Short Note</label><textarea id="a-cal-desc" style="min-height:60px" placeholder="Tue June 16 & Thu June 18 — 10:30am & 2:30pm. Stop by either session!"></textarea></div>
+      </div>
+    </div>
+
+    <div id="panel-lunch" class="panel">
+      <div class="panel-title">Lunch &amp; Learn</div>
+      <div class="panel-sub">Update the event details and RSVP info for this month's Lunch &amp; Learn.</div>
+      <div class="card">
+        <div class="field"><label>Section Button Label</label><input type="text" id="a-lunch-title"></div>
+        <div class="field"><label>Event Title</label><input type="text" id="a-lunch-event-title"></div>
+        <div class="field"><label>Description</label><textarea id="a-lunch-desc"></textarea></div>
+        <div class="field-row">
+          <div class="field"><label>Date &amp; Time</label><input type="text" id="a-lunch-date" placeholder="Wednesday, June 24 · 11:00–11:20am"></div>
+          <div class="field"><label>Location</label><input type="text" id="a-lunch-location"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>RSVP Deadline Text</label><input type="text" id="a-lunch-rsvp-text" placeholder="RSVP by Friday, June 19"></div>
+          <div class="field"><label>RSVP Email</label><input type="text" id="a-lunch-rsvp-email" placeholder="your@email.com"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-resources" class="panel">
+      <div class="panel-title">Resources</div>
+      <div class="panel-sub">Add tip sheets, PDFs, or any link. Leave the URL blank if you don't have a link yet — it will just show the title and description.</div>
+      <div id="resources-list"></div>
+      <button class="add-btn" onclick="addResource()">+ Add Resource</button>
+    </div>
+
+    <div id="panel-coaching" class="panel">
+      <div class="panel-title">Health Coaching</div>
+      <div class="panel-sub">The description shown on the Health Coaching page. The "Schedule Time" button uses your contact info.</div>
+      <div class="card">
+        <div class="field"><label>Description</label><textarea id="a-coaching-desc"></textarea></div>
+      </div>
+    </div>
+
+    <div id="panel-safety" class="panel">
+      <div class="panel-title">National Safety Month</div>
+      <div class="panel-sub">Update the content for the Safety section this month.</div>
+      <div class="card">
+        <div class="field"><label>Section Button Label</label><input type="text" id="a-safety-title"></div>
+        <div class="field"><label>Headline</label><input type="text" id="a-safety-headline"></div>
+        <div class="field"><label>Description</label><textarea id="a-safety-desc"></textarea></div>
+      </div>
+    </div>
+
+    <div id="panel-mens" class="panel">
+      <div class="panel-title">Men's Health Month</div>
+      <div class="panel-sub">Update the content for the Men's Health section this month.</div>
+      <div class="card">
+        <div class="field"><label>Section Button Label</label><input type="text" id="a-mens-title"></div>
+        <div class="field"><label>Headline</label><input type="text" id="a-mens-headline"></div>
+        <div class="field"><label>Description</label><textarea id="a-mens-desc"></textarea></div>
+      </div>
+    </div>
+
+    <div id="panel-announce" class="panel">
+      <div class="panel-title">Quick Announcements</div>
+      <div class="panel-sub">The bullet points in the Announcements section. Add, edit, or remove as needed each month.</div>
+      <div class="card">
+        <div id="announce-list"></div>
+        <button class="add-btn" onclick="addAnnouncement()">+ Add Announcement</button>
+      </div>
+    </div>
+
+    <div id="panel-sections" class="panel">
+      <div class="panel-title">Section Buttons</div>
+      <div class="panel-sub">Check or uncheck to show/hide each section. Change the emoji icon, button color, and label for any section.</div>
+      <div class="card">
+        <div id="sections-list"></div>
+      </div>
+    </div>
+
+    <div id="panel-contact" class="panel">
+      <div class="panel-title">Contact Info</div>
+      <div class="panel-sub">Your name, email, and phone number. These appear at the bottom of the hub and on the coaching/scheduling buttons.</div>
+      <div class="card">
+        <div class="field"><label>Your Name</label><input type="text" id="a-contact-name"></div>
+        <div class="field"><label>Email Address</label><input type="text" id="a-contact-email"></div>
+        <div class="field"><label>Phone Number</label><input type="text" id="a-contact-phone"></div>
+        <div class="field"><label>Scheduling Link <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional — e.g. Calendly link. Leave blank to use email.)</span></label><input type="text" id="a-coaching-link" placeholder="https://calendly.com/yourlink"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SETUP MODAL -->
+<div id="setup-modal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚙️ One-Time GitHub Setup</h2>
+      <button class="modal-close" onclick="closeSetup()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>This is a one-time setup. After this, the <strong>🚀 Publish Live</strong> button will update your hub in seconds with no extra steps.</p>
+      <ol>
+        <li>Go to <a href="https://github.com/settings/tokens/new" target="_blank">github.com/settings/tokens/new</a></li>
+        <li>Give it any name (e.g. "Wellness Hub")</li>
+        <li>Set Expiration to <strong>No expiration</strong></li>
+        <li>Under Scopes, check <strong>repo</strong> (the first checkbox)</li>
+        <li>Scroll down and click <strong>Generate token</strong></li>
+        <li>Copy the token that appears (starts with <code>ghp_</code>) and paste it below</li>
+      </ol>
+      <div class="field">
+        <label>GitHub Token</label>
+        <input type="password" id="setup-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+        <div class="field-hint">This is stored only on your computer, never sent anywhere except GitHub.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeSetup()">Cancel</button>
+      <button class="btn-modal-save" onclick="saveSetup()">Save Token</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== CURRENT DATA ====================
+var D = {"monthTitle":"What's Happening in June","theme":"Strength · Safety · Awareness","description":"This June, we're focusing on how physical strength, mental bandwidth, and daily habits connect to keep you safe and operating at your best — both on and off the clock.","tableside":{"title":"Tableside Activity","activityTitle":"Tension Relief","desc":"Neck tightness. Shoulder knots. Upper back tension. Stop by to learn a few simple techniques to apply targeted pressure using a Thera-Cane, and see how a massage hook can help you work on those stubborn spots yourself.","s1Day":"Tuesday, June 16","s1Loc":"Bldg. 7 Breakroom","s1Start":"10:30","s1End":"15:30","s1Date":"20260616","s1Times":"10:30–11:30am & 2:30–3:30pm","s2Day":"Thursday, June 18","s2Loc":"Bldg. 40 Breakroom","s2Start":"10:30","s2End":"15:30","s2Date":"20260618","s2Times":"10:30–11:30am & 2:30–3:30pm","calTitle":"Tableside Activity: Tension Relief","calLoc":"Bldg. 7 & 40 Breakrooms","calDesc":"Tue June 16 & Thu June 18 — 10:30am & 2:30pm. Stop by either session!"},"lunch":{"title":"Lunch & Learn","eventTitle":"Strength Reserve: Why It Matters More Than You Think","desc":"Many of us do not notice our strength reserve disappearing until life starts feeling harder than it should. This is not about lifting heavy weights or becoming a \"gym person.\" It is about understanding strength as one of the most practical forms of long-term health protection you have.","date":"Wednesday, June 24 · 11:00–11:20am","location":"Mezz. Conference Room A – Building 3","rsvpText":"RSVP by Friday, June 19","rsvpEmail":"matthew.cyrus@paligentech.com"},"safety":{"title":"National Safety Month","headline":"The connection between health, wellness and safety.","desc":"Physical and mental health come to work with us. Sleep, stress, pain, motivation, family concerns, financial pressure, medication changes, and exhaustion can all affect focus, communication, decision-making, and overall safety. Recognizing that connection is key for doing your best work."},"mens":{"title":"Men's Health Month","headline":"1-on-1 support to focus on the healthiest next step.","desc":"Men are often less likely to talk about health concerns, schedule preventive care, or ask for support early — but small steps now can prevent bigger problems later. Don't wait for an injury or burnout to address your well-being."},"coaching":{"desc":"Health coaching gives you a confidential place to sort through what is going on and build a realistic plan that fits your schedule, your work, and your life. Action-oriented · Confidential."},"contact":{"name":"Matthew Cyrus","email":"matthew.cyrus@paligentech.com","phone":"(469) 636-6066","coachingLink":""},"resources":[{"title":"10 Ways to Support Your Physical and Mental Health","desc":"Practical tips you can start today.","url":""},{"title":"Heat Adaptation Guide","desc":"Staying safe and strong in the heat.","url":""}],"announcements":["Night at the Ballpark: Sat, June 6. Tickets going fast! Max 6 per employee.","Q3 Wellness Preview: Look out for Heat Adaptation tableside activities coming in July.","Suggestion Box: Drop your wellness ideas in the breakroom boxes anytime."],"sections":[{"id":"tableside","label":"Tableside Activity","icon":"🗓","color":"#6c3fc5","active":true},{"id":"lunch","label":"Lunch & Learn","icon":"⚡","color":"#0891b2","active":true},{"id":"resources","label":"Resources","icon":"📄","color":"#059669","active":true},{"id":"coaching","label":"Health Coaching","icon":"💙","color":"#2563eb","active":true},{"id":"safety","label":"National Safety Month","icon":"🛡","color":"#dc2626","active":true},{"id":"mens","label":"Men's Health Month","icon":"❤️","color":"#db2777","active":true},{"id":"announcements","label":"Quick Announcements","icon":"📢","color":"#d97706","active":true}]};
+
+var GITHUB = { owner: 'matthewecyrus-cmd', repo: 'wellness-hub', token: '' };
+
+// Load saved token
+try { var saved = localStorage.getItem('wh_gh_token'); if(saved) GITHUB.token = saved; } catch(e){}
+
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function v(id){ return document.getElementById(id).value; }
+
+function fillForm() {
+  document.getElementById('a-month-title').value = D.monthTitle;
+  document.getElementById('a-theme').value = D.theme;
+  document.getElementById('a-description').value = D.description;
+  var t = D.tableside;
+  document.getElementById('a-tableside-title').value = t.title;
+  document.getElementById('a-tableside-activity-title').value = t.activityTitle;
+  document.getElementById('a-tableside-desc').value = t.desc;
+  document.getElementById('a-s1-day').value = t.s1Day; document.getElementById('a-s1-loc').value = t.s1Loc;
+  document.getElementById('a-s1-date').value = t.s1Date; document.getElementById('a-s1-times').value = t.s1Times;
+  document.getElementById('a-s1-start').value = t.s1Start; document.getElementById('a-s1-end').value = t.s1End;
+  document.getElementById('a-s2-day').value = t.s2Day; document.getElementById('a-s2-loc').value = t.s2Loc;
+  document.getElementById('a-s2-date').value = t.s2Date; document.getElementById('a-s2-times').value = t.s2Times;
+  document.getElementById('a-s2-start').value = t.s2Start; document.getElementById('a-s2-end').value = t.s2End;
+  document.getElementById('a-cal-title').value = t.calTitle;
+  document.getElementById('a-cal-loc').value = t.calLoc;
+  document.getElementById('a-cal-desc').value = t.calDesc;
+  var l = D.lunch;
+  document.getElementById('a-lunch-title').value = l.title;
+  document.getElementById('a-lunch-event-title').value = l.eventTitle;
+  document.getElementById('a-lunch-desc').value = l.desc;
+  document.getElementById('a-lunch-date').value = l.date;
+  document.getElementById('a-lunch-location').value = l.location;
+  document.getElementById('a-lunch-rsvp-text').value = l.rsvpText;
+  document.getElementById('a-lunch-rsvp-email').value = l.rsvpEmail;
+  document.getElementById('a-coaching-desc').value = D.coaching.desc;
+  document.getElementById('a-safety-title').value = D.safety.title;
+  document.getElementById('a-safety-headline').value = D.safety.headline;
+  document.getElementById('a-safety-desc').value = D.safety.desc;
+  document.getElementById('a-mens-title').value = D.mens.title;
+  document.getElementById('a-mens-headline').value = D.mens.headline;
+  document.getElementById('a-mens-desc').value = D.mens.desc;
+  document.getElementById('a-contact-name').value = D.contact.name;
+  document.getElementById('a-contact-email').value = D.contact.email;
+  document.getElementById('a-contact-phone').value = D.contact.phone;
+  document.getElementById('a-coaching-link').value = D.contact.coachingLink || '';
+  renderResourcesList();
+  renderAnnouncementsList();
+  renderSectionsList();
+}
+
+function collectForm() {
+  D.monthTitle = v('a-month-title');
+  D.theme = v('a-theme');
+  D.description = v('a-description');
+  var t = D.tableside;
+  t.title=v('a-tableside-title'); t.activityTitle=v('a-tableside-activity-title'); t.desc=v('a-tableside-desc');
+  t.s1Day=v('a-s1-day'); t.s1Loc=v('a-s1-loc'); t.s1Date=v('a-s1-date'); t.s1Times=v('a-s1-times');
+  t.s1Start=v('a-s1-start'); t.s1End=v('a-s1-end');
+  t.s2Day=v('a-s2-day'); t.s2Loc=v('a-s2-loc'); t.s2Date=v('a-s2-date'); t.s2Times=v('a-s2-times');
+  t.s2Start=v('a-s2-start'); t.s2End=v('a-s2-end');
+  t.calTitle=v('a-cal-title'); t.calLoc=v('a-cal-loc'); t.calDesc=v('a-cal-desc');
+  var l = D.lunch;
+  l.title=v('a-lunch-title'); l.eventTitle=v('a-lunch-event-title'); l.desc=v('a-lunch-desc');
+  l.date=v('a-lunch-date'); l.location=v('a-lunch-location');
+  l.rsvpText=v('a-lunch-rsvp-text'); l.rsvpEmail=v('a-lunch-rsvp-email');
+  D.coaching.desc = v('a-coaching-desc');
+  D.safety.title=v('a-safety-title'); D.safety.headline=v('a-safety-headline'); D.safety.desc=v('a-safety-desc');
+  D.mens.title=v('a-mens-title'); D.mens.headline=v('a-mens-headline'); D.mens.desc=v('a-mens-desc');
+  D.contact.name=v('a-contact-name'); D.contact.email=v('a-contact-email');
+  D.contact.phone=v('a-contact-phone'); D.contact.coachingLink=v('a-coaching-link');
+  D.resources = [];
+  document.querySelectorAll('.res-item').forEach(function(el){
+    D.resources.push({title:el.querySelector('.res-title').value,desc:el.querySelector('.res-desc').value,url:el.querySelector('.res-url').value});
+  });
+  D.announcements = [];
+  document.querySelectorAll('.ann-input').forEach(function(el){if(el.value.trim())D.announcements.push(el.value.trim());});
+  document.querySelectorAll('.sec-row').forEach(function(el){
+    var sec = D.sections.find(function(s){return s.id===el.dataset.id;});
+    if(sec){sec.active=el.querySelector('.sec-active').checked;sec.color=el.querySelector('.sec-color').value;sec.icon=el.querySelector('.sec-icon').value;sec.label=el.querySelector('.sec-label').value;}
+  });
+}
+
+function buildHubHTML() {
+  // Fetch the employee hub template and inject the new data
+  var dataBlock = '/* HUB_DATA_START */\nvar D = ' + JSON.stringify(D) + ';\n/* HUB_DATA_END */';
+  // We embed the hub HTML template inline here as a base64 encoded string
+  // and replace the data block
+  var hub = HUB_TEMPLATE;
+  hub = hub.replace(/\/\* HUB_DATA_START \*\/[\s\S]*?\/\* HUB_DATA_END \*\//,dataBlock);
+  return hub;
+}
+
+async function publishToGitHub() {
+  if(!GITHUB.token) { openSetup(); return; }
+  collectForm();
+  var btn = document.querySelector('.btn-publish');
+  btn.textContent = '⏳ Publishing...';
+  btn.disabled = true;
+  hideBanners();
+  try {
+    var content = buildHubHTML();
+    var encoded = btoa(unescape(encodeURIComponent(content)));
+    // Get current SHA
+    var getRes = await fetch('https://api.github.com/repos/'+GITHUB.owner+'/'+GITHUB.repo+'/contents/index.html', {
+      headers: { 'Authorization': 'token '+GITHUB.token, 'Accept': 'application/vnd.github.v3+json' }
+    });
+    var sha = '';
+    if(getRes.ok) { var j = await getRes.json(); sha = j.sha; }
+    // Push update
+    var putRes = await fetch('https://api.github.com/repos/'+GITHUB.owner+'/'+GITHUB.repo+'/contents/index.html', {
+      method: 'PUT',
+      headers: { 'Authorization': 'token '+GITHUB.token, 'Accept': 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Update hub content', content: encoded, sha: sha })
+    });
+    if(putRes.ok) {
+      document.getElementById('success-banner').style.display = 'block';
+      saveEditorFile();
+    } else {
+      var err = await putRes.json();
+      showError('GitHub error: ' + (err.message || putRes.status) + '. Check your token in ⚙️ GitHub Setup.');
+    }
+  } catch(e) {
+    showError('Could not connect to GitHub. Check your internet connection and try again.');
+  }
+  btn.textContent = '🚀 Publish Live';
+  btn.disabled = false;
+}
+
+function downloadHub() {
+  collectForm();
+  var content = buildHubHTML();
+  var blob = new Blob([content], {type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href=url; a.download='wellness-hub.html'; a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+
+function saveEditorFile() {
+  // Save updated data back into this editor file so next month's data persists
+  var self = document.documentElement.outerHTML;
+  var newData = 'var D = ' + JSON.stringify(D) + ';';
+  var updated = self.replace(/var D = \{[\s\S]*?\};(\s*\n\s*var GITHUB)/, newData + '$1');
+  var blob = new Blob([updated],{type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href=url; a.download='hub-admin-editor.html'; a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);},1500);
+}
+
+function hideBanners(){document.getElementById('success-banner').style.display='none';document.getElementById('error-banner').style.display='none';}
+function showError(msg){var b=document.getElementById('error-banner');b.textContent='❌ '+msg;b.style.display='block';}
+
+function openSetup(){document.getElementById('setup-modal').classList.add('open');}
+function closeSetup(){document.getElementById('setup-modal').classList.remove('open');}
+function saveSetup(){
+  var t = document.getElementById('setup-token').value.trim();
+  if(!t){alert('Please paste your GitHub token.');return;}
+  GITHUB.token = t;
+  try{localStorage.setItem('wh_gh_token',t);}catch(e){}
+  closeSetup();
+  alert('Token saved! You can now click 🚀 Publish Live.');
+}
+
+function renderResourcesList(){
+  var list=document.getElementById('resources-list');list.innerHTML='';
+  D.resources.forEach(function(r,i){
+    var div=document.createElement('div');div.className='card res-item';
+    div.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem"><span class="card-title" style="margin:0">Resource '+(i+1)+'</span><button class="remove-btn" onclick="removeResource('+i+')">✕</button></div><div class="field"><label>Title</label><input class="res-title" type="text" value="'+r.title.replace(/"/g,'&quot;')+'"></div><div class="field"><label>Short Description</label><input class="res-desc" type="text" value="'+r.desc.replace(/"/g,'&quot;')+'"></div><div class="field"><label>Link URL (optional)</label><input class="res-url" type="text" value="'+r.url+'" placeholder="https://..."></div>';
+    list.appendChild(div);
+  });
+}
+function addResource(){D.resources.push({title:'New Resource',desc:'',url:''});renderResourcesList();}
+function removeResource(i){D.resources.splice(i,1);renderResourcesList();}
+
+function renderAnnouncementsList(){
+  var list=document.getElementById('announce-list');list.innerHTML='';
+  D.announcements.forEach(function(a,i){
+    var div=document.createElement('div');div.className='list-item';
+    div.innerHTML='<input class="ann-input" type="text" value="'+a.replace(/"/g,'&quot;')+'"><button class="remove-btn" onclick="removeAnnouncement('+i+')">✕</button>';
+    list.appendChild(div);
+  });
+}
+function addAnnouncement(){D.announcements.push('');renderAnnouncementsList();var inputs=document.querySelectorAll('.ann-input');inputs[inputs.length-1].focus();}
+function removeAnnouncement(i){D.announcements.splice(i,1);renderAnnouncementsList();}
+
+function renderSectionsList(){
+  var list=document.getElementById('sections-list');list.innerHTML='';
+  D.sections.forEach(function(s){
+    var div=document.createElement('div');div.className='section-row sec-row';div.dataset.id=s.id;
+    div.innerHTML='<input type="checkbox" class="sec-active" '+(s.active?'checked':'')+'><input type="text" class="sec-icon icon-input" value="'+s.icon+'"><input type="text" class="sec-label" value="'+s.label.replace(/"/g,'&quot;')+'"><input type="color" class="sec-color color-input" value="'+s.color+'">';
+    list.appendChild(div);
+  });
+}
+
+// Hub template — the employee-facing file content
+var HUB_TEMPLATE = '';
+fetch('hub-employee.html').then(function(r){return r.text();}).then(function(t){HUB_TEMPLATE=t;}).catch(function(){
+  // Fallback: if files are not co-located, embed is needed
+  HUB_TEMPLATE = null;
+});
+
+fillForm();
+</script>
+</body>
+</html>
