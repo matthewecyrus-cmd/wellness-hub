@@ -90,15 +90,18 @@ body { font-family: var(--font); background: var(--gray-50); color: var(--gray-8
   gap: 1rem;
 }
 .back-btn {
-  background: rgba(255,255,255,0.2);
-  border: none;
+  background: rgba(255,255,255,0.25);
+  border: 2px solid rgba(255,255,255,0.5);
   border-radius: 50%;
-  width: 36px; height: 36px;
+  width: 42px; height: 42px;
   cursor: pointer;
   color: white;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
+  font-weight: 900;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 .page-header h2 { font-size: 1.05rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
 .page-content { padding: 1.5rem; max-width: 600px; margin: 0 auto; }
@@ -271,7 +274,7 @@ var D = {"monthTitle":"What's Happening in June","theme":"Strength \u00b7 Safety
 function adj(hex,amt){var n=parseInt(hex.replace('#',''),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
 function showPage(id){document.getElementById('home-page').style.display='none';document.querySelectorAll('.section-page').forEach(function(p){p.classList.remove('active');});var pg=document.getElementById('page-'+id);if(pg){pg.classList.add('active');window.scrollTo(0,0);}}
 function showHome(){document.getElementById('home-page').style.display='block';document.querySelectorAll('.section-page').forEach(function(p){p.classList.remove('active');});window.scrollTo(0,0);}
-function addToCalendar(){var t=D.tableside;function pad(n){return String(n).padStart(2,'0');}function toT(d,s){var p=s.split(':');return d+'T'+pad(parseInt(p[0]))+pad(parseInt(p[1]))+'00';}var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wellness Hub//EN','BEGIN:VEVENT','SUMMARY:'+t.calTitle,'LOCATION:'+t.calLoc,'DTSTART:'+toT(t.s1Date,t.s1Start),'DTEND:'+toT(t.s1Date,t.s1End),'DESCRIPTION:'+t.calDesc.replace(/\n/g,'\\n'),'END:VEVENT','END:VCALENDAR'].join('\r\n');var blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='tableside-activity.ics';a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+function addToCalendar(){window.location.href='https://wellnesshub-cl57ozdj.manus.space/api/calendar/1';}
 function render(){
   document.getElementById('v-month-title').textContent=D.monthTitle;
   document.getElementById('v-theme').textContent=D.theme;
