@@ -116,6 +116,86 @@ body { font-family: var(--font); background: var(--gray-50); color: var(--gray-8
 .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--gray-800); }
 .card p { font-size: 0.9rem; color: var(--gray-600); line-height: 1.65; }
 
+/* Session card styles */
+.session-card {
+  background: white;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.session-card-bar {
+  height: 5px;
+  width: 100%;
+}
+.session-card-body {
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+.session-option-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-bottom: 0.5rem;
+}
+.session-option-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: white;
+}
+.session-card h3 {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--gray-800);
+  margin-bottom: 0.65rem;
+  line-height: 1.3;
+}
+.session-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+}
+.session-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--gray-800);
+}
+.session-meta-row .icon { font-size: 0.95rem; flex-shrink: 0; }
+.session-meta-row .label { font-weight: 600; }
+.session-meta-row .sub { color: var(--gray-600); margin-left: 0.2rem; }
+
+.cal-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.85rem;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: white;
+  text-align: center;
+  transition: opacity 0.15s, transform 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cal-btn:active { opacity: 0.85; transform: scale(0.98); }
+
 .meta {
   font-size: 0.8rem; font-weight: 600; color: var(--navy);
   margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem;
@@ -142,6 +222,17 @@ body { font-family: var(--font); background: var(--gray-50); color: var(--gray-8
   transition: opacity 0.15s, transform 0.12s;
 }
 .action-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+.pick-hint {
+  background: rgba(108,63,197,0.08);
+  border: 1px solid rgba(108,63,197,0.2);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: #4c1d95;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
 
 .hub-footer {
   text-align: center;
@@ -175,15 +266,12 @@ body { font-family: var(--font); background: var(--gray-50); color: var(--gray-8
     <h2 id="v-tableside-title"></h2>
   </div>
   <div class="page-content">
-    <div class="card">
-      <h3 id="v-tableside-activity-title"></h3>
-      <p id="v-tableside-desc"></p>
-      <div class="meta">
-        <span class="meta-item" id="v-s1-label"></span>
-        <span class="meta-item" id="v-s2-label"></span>
-      </div>
-      <button class="action-btn" id="cal-btn" onclick="addToCalendar()">📅 Add to My Calendar</button>
+    <!-- Instruction hint -->
+    <div class="pick-hint">
+      <strong>Pick a session that works for you</strong> and tap "Add to Calendar" — your phone opens the calendar save screen instantly.
     </div>
+    <!-- 4 session cards injected by render() -->
+    <div id="session-cards-container"></div>
   </div>
 </div>
 
@@ -268,13 +356,59 @@ body { font-family: var(--font); background: var(--gray-50); color: var(--gray-8
 
 <script id="hub-data">
 /* HUB_DATA_START */
-var D = {"monthTitle":"What's Happening in June","theme":"Strength \u00b7 Safety \u00b7 Awareness","description":"This June, we're focusing on how physical strength, mental bandwidth, and daily habits connect to keep you safe and operating at your best \u2014 both on and off the clock.","tableside":{"title":"Tableside Activity","activityTitle":"Tension Relief","desc":"Neck tightness. Shoulder knots. Upper back tension. Stop by to learn a few simple techniques to apply targeted pressure using a Thera-Cane, and see how a massage hook can help you work on those stubborn spots yourself.","s1Day":"Tuesday, June 16","s1Loc":"Bldg. 7 Breakroom","s1Start":"10:30","s1End":"15:30","s1Date":"20260616","s1Times":"10:30\u201311:30am & 2:30\u20133:30pm","s2Day":"Thursday, June 18","s2Loc":"Bldg. 40 Breakroom","s2Start":"10:30","s2End":"15:30","s2Date":"20260618","s2Times":"10:30\u201311:30am & 2:30\u20133:30pm","calTitle":"Tableside Activity: Tension Relief","calLoc":"Bldg. 7 & 40 Breakrooms","calDesc":"Tue June 16 & Thu June 18 \u2014 10:30am & 2:30pm. Stop by either session!"},"lunch":{"title":"Lunch & Learn","eventTitle":"Strength Reserve: Why It Matters More Than You Think","desc":"Many of us do not notice our strength reserve disappearing until life starts feeling harder than it should. This is not about lifting heavy weights or becoming a \"gym person.\" It is about understanding strength as one of the most practical forms of long-term health protection you have.","date":"Wednesday, June 24 \u00b7 11:00\u201311:20am","location":"Mezz. Conference Room A \u2013 Building 3","rsvpText":"RSVP by Friday, June 19","rsvpEmail":"matthew.cyrus@paligentech.com"},"safety":{"title":"National Safety Month","headline":"The connection between health, wellness and safety.","desc":"Physical and mental health come to work with us. Sleep, stress, pain, motivation, family concerns, financial pressure, medication changes, and exhaustion can all affect focus, communication, decision-making, and overall safety. Recognizing that connection is key for doing your best work."},"mens":{"title":"Men's Health Month","headline":"1-on-1 support to focus on the healthiest next step.","desc":"Men are often less likely to talk about health concerns, schedule preventive care, or ask for support early \u2014 but small steps now can prevent bigger problems later. Don't wait for an injury or burnout to address your well-being."},"coaching":{"desc":"Health coaching gives you a confidential place to sort through what is going on and build a realistic plan that fits your schedule, your work, and your life. Action-oriented \u00b7 Confidential."},"contact":{"name":"Matthew Cyrus","email":"matthew.cyrus@paligentech.com","phone":"(469) 636-6066","coachingLink":""},"resources":[{"title":"10 Ways to Support Your Physical and Mental Health","desc":"Practical tips you can start today.","url":""},{"title":"Heat Adaptation Guide","desc":"Staying safe and strong in the heat.","url":""}],"announcements":["Night at the Ballpark: Sat, June 6. Tickets going fast! Max 6 per employee.","Q3 Wellness Preview: Look out for Heat Adaptation tableside activities coming in July.","Suggestion Box: Drop your wellness ideas in the breakroom boxes anytime."],"sections":[{"id":"tableside","label":"Tableside Activity","icon":"\ud83d\uddd3","color":"#6c3fc5","active":true},{"id":"lunch","label":"Lunch & Learn","icon":"\u26a1","color":"#0891b2","active":true},{"id":"resources","label":"Resources","icon":"\ud83d\udcc4","color":"#059669","active":true},{"id":"coaching","label":"Health Coaching","icon":"\ud83d\udc99","color":"#2563eb","active":true},{"id":"safety","label":"National Safety Month","icon":"\ud83d\udee1","color":"#dc2626","active":true},{"id":"mens","label":"Men's Health Month","icon":"\u2764\ufe0f","color":"#db2777","active":true},{"id":"announcements","label":"Quick Announcements","icon":"\ud83d\udce2","color":"#d97706","active":true}]};
+var D = {"monthTitle":"What's Happening in June","theme":"Strength · Safety · Awareness","description":"This June, we're focusing on how physical strength, mental bandwidth, and daily habits connect to keep you safe and operating at your best — both on and off the clock.","tableside":{"title":"Tableside Activity","sessions":[{"id":1,"day":"Tuesday, June 16","location":"Bldg. 7 Breakroom","timeRange":"10:30–11:30am"},{"id":2,"day":"Tuesday, June 16","location":"Bldg. 7 Breakroom","timeRange":"2:30–3:30pm"},{"id":3,"day":"Thursday, June 18","location":"Bldg. 40 Breakroom","timeRange":"10:30–11:30am"},{"id":4,"day":"Thursday, June 18","location":"Bldg. 40 Breakroom","timeRange":"2:30–3:30pm"}],"activityTitle":"Tension Relief with a Thera-Cane","desc":"Neck tightness. Shoulder knots. Upper back tension. Stop by to learn a few simple techniques to apply targeted pressure using a Thera-Cane, and see how a massage hook can help you work on those stubborn spots yourself."},"lunch":{"title":"Lunch & Learn","eventTitle":"Strength Reserve: Why It Matters More Than You Think","desc":"Many of us do not notice our strength reserve disappearing until life starts feeling harder than it should. This is not about lifting heavy weights or becoming a \"gym person.\" It is about understanding strength as one of the most practical forms of long-term health protection you have.","date":"Wednesday, June 24 · 11:00–11:20am","location":"Mezz. Conference Room A – Building 3","rsvpText":"RSVP by Friday, June 19","rsvpEmail":"matthew.cyrus@paligentech.com"},"safety":{"title":"National Safety Month","headline":"The connection between health, wellness and safety.","desc":"Physical and mental health come to work with us. Sleep, stress, pain, motivation, family concerns, financial pressure, medication changes, and exhaustion can all affect focus, communication, decision-making, and overall safety. Recognizing that connection is key for doing your best work."},"mens":{"title":"Men's Health Month","headline":"1-on-1 support to focus on the healthiest next step.","desc":"Men are often less likely to talk about health concerns, schedule preventive care, or ask for support early — but small steps now can prevent bigger problems later. Don't wait for an injury or burnout to address your well-being."},"coaching":{"desc":"Health coaching gives you a confidential place to sort through what is going on and build a realistic plan that fits your schedule, your work, and your life. Action-oriented · Confidential."},"contact":{"name":"Matthew Cyrus","email":"matthew.cyrus@paligentech.com","phone":"(469) 636-6066","coachingLink":""},"resources":[{"title":"10 Ways to Support Your Physical and Mental Health","desc":"Practical tips you can start today.","url":""},{"title":"Heat Adaptation Guide","desc":"Staying safe and strong in the heat.","url":""}],"announcements":["Night at the Ballpark: Sat, June 6. Tickets going fast! Max 6 per employee.","Q3 Wellness Preview: Look out for Heat Adaptation tableside activities coming in July.","Suggestion Box: Drop your wellness ideas in the breakroom boxes anytime."],"sections":[{"id":"tableside","label":"Tableside Activity","icon":"🗓","color":"#6c3fc5","active":true},{"id":"lunch","label":"Lunch & Learn","icon":"⚡","color":"#0891b2","active":true},{"id":"resources","label":"Resources","icon":"📄","color":"#059669","active":true},{"id":"coaching","label":"Health Coaching","icon":"💙","color":"#2563eb","active":true},{"id":"safety","label":"National Safety Month","icon":"🛡","color":"#dc2626","active":true},{"id":"mens","label":"Men's Health Month","icon":"❤️","color":"#db2777","active":true},{"id":"announcements","label":"Quick Announcements","icon":"📢","color":"#d97706","active":true}]};
 /* HUB_DATA_END */
+
+// Session card accent colors (one per session slot, cycles if more than 4)
+var SESSION_ACCENTS = [
+  { bar: "linear-gradient(90deg,#7C3AED,#9F67FF)", btn: "linear-gradient(135deg,#7C3AED,#9F67FF)", dot: "#7C3AED" },
+  { bar: "linear-gradient(90deg,#0EA5E9,#38BDF8)", btn: "linear-gradient(135deg,#0EA5E9,#38BDF8)", dot: "#0EA5E9" },
+  { bar: "linear-gradient(90deg,#10B981,#34D399)", btn: "linear-gradient(135deg,#10B981,#34D399)", dot: "#10B981" },
+  { bar: "linear-gradient(90deg,#F59E0B,#FCD34D)", btn: "linear-gradient(135deg,#F59E0B,#FCD34D)", dot: "#D97706" }
+];
+
+var HUB_BASE = "https://wellnesshub-cl57ozdj.manus.space";
 
 function adj(hex,amt){var n=parseInt(hex.replace('#',''),16),r=Math.max(0,Math.min(255,(n>>16)+amt)),g=Math.max(0,Math.min(255,((n>>8)&255)+amt)),b=Math.max(0,Math.min(255,(n&255)+amt));return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
 function showPage(id){document.getElementById('home-page').style.display='none';document.querySelectorAll('.section-page').forEach(function(p){p.classList.remove('active');});var pg=document.getElementById('page-'+id);if(pg){pg.classList.add('active');window.scrollTo(0,0);}}
 function showHome(){document.getElementById('home-page').style.display='block';document.querySelectorAll('.section-page').forEach(function(p){p.classList.remove('active');});window.scrollTo(0,0);}
-function addToCalendar(){window.location.href='https://wellnesshub-cl57ozdj.manus.space/api/calendar/1';}
+
+function buildSessionCards(sessions, activityTitle) {
+  var container = document.getElementById('session-cards-container');
+  container.innerHTML = '';
+  sessions.forEach(function(s, i) {
+    var accent = SESSION_ACCENTS[i % SESSION_ACCENTS.length];
+    var card = document.createElement('div');
+    card.className = 'session-card';
+    card.innerHTML =
+      '<div class="session-card-bar" style="background:' + accent.bar + '"></div>' +
+      '<div class="session-card-body">' +
+        '<div class="session-option-badge">' +
+          '<span class="session-option-dot" style="background:' + accent.dot + '">' + (i+1) + '</span>' +
+          'Option ' + (i+1) +
+        '</div>' +
+        '<h3>' + activityTitle + '</h3>' +
+        '<div class="session-meta">' +
+          '<div class="session-meta-row"><span class="icon">🕐</span><span class="label">' + s.day + '</span><span class="sub">' + s.timeRange + '</span></div>' +
+          '<div class="session-meta-row"><span class="icon">📍</span><span class="label">' + s.location + '</span></div>' +
+        '</div>' +
+        '<button class="cal-btn" style="background:' + accent.btn + '" onclick="addSessionToCalendar(' + s.id + ')">📅 Add to My Calendar</button>' +
+      '</div>';
+    container.appendChild(card);
+  });
+  // Footer note
+  if (sessions.length > 0) {
+    var note = document.createElement('p');
+    note.style.cssText = 'text-align:center;font-size:0.78rem;color:#94a3b8;padding-top:0.25rem;';
+    note.textContent = 'Each button adds only that session to your calendar.';
+    container.appendChild(note);
+  }
+}
+
+function addSessionToCalendar(sessionId) {
+  window.location.href = HUB_BASE + '/api/calendar/' + sessionId;
+}
+
 function render(){
   document.getElementById('v-month-title').textContent=D.monthTitle;
   document.getElementById('v-theme').textContent=D.theme;
@@ -284,13 +418,9 @@ function render(){
   active.forEach(function(s,i){var btn=document.createElement('button');btn.className='section-btn'+(active.length%2!==0&&i===active.length-1?' wide':'');btn.style.background='linear-gradient(135deg,'+s.color+','+adj(s.color,-25)+')';btn.innerHTML='<span class="btn-icon">'+s.icon+'</span>'+s.label;btn.onclick=(function(id){return function(){showPage(id);};})(s.id);grid.appendChild(btn);});
   var cm={};D.sections.forEach(function(s){cm[s.id]=s.color;});
   ['tableside','lunch','resources','coaching','safety','mens','announcements'].forEach(function(id){var ph=document.getElementById('ph-'+id);if(ph&&cm[id])ph.style.background='linear-gradient(135deg,'+cm[id]+','+adj(cm[id],-25)+')';});
-  document.getElementById('cal-btn').style.background=cm['tableside']||'#6c3fc5';
   var t=D.tableside;
   document.getElementById('v-tableside-title').textContent=t.title;
-  document.getElementById('v-tableside-activity-title').textContent=t.activityTitle;
-  document.getElementById('v-tableside-desc').textContent=t.desc;
-  document.getElementById('v-s1-label').textContent='📅 '+t.s1Day+' · '+t.s1Loc+' · '+t.s1Times;
-  document.getElementById('v-s2-label').textContent='📅 '+t.s2Day+' · '+t.s2Loc+' · '+t.s2Times;
+  buildSessionCards(t.sessions, t.activityTitle);
   var l=D.lunch;
   document.getElementById('v-lunch-title').textContent=l.title;
   document.getElementById('v-lunch-event-title').textContent=l.eventTitle;
