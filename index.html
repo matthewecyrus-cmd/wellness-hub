@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Employee Wellness Hub</title>
+<style>
+  /* ===== DESIGN TOKENS — change colors here to restyle everything ===== */
+  :root {
+    --navy: #1a2b5e;
+    --navy-dark: #111d42;
+    --accent-1: #6c3fc5;   /* Tableside — purple */
+    --accent-2: #0891b2;   /* Lunch & Learn — sky */
+    --accent-3: #059669;   /* Resources — green */
+    --accent-4: #d97706;   /* Announcements — amber */
+    --accent-5: #dc2626;   /* Safety — red */
+    --accent-6: #2563eb;   /* Health Coaching — blue */
+    --accent-7: #db2777;   /* Men's Health — pink */
+    --white: #ffffff;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-600: #475569;
+    --gray-800: #1e293b;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--gray-50);
+    color: var(--gray-800);
+    min-height: 100vh;
+  }
+
+  /* ===== EMPLOYEE VIEW ===== */
+  #employee-view { display: block; }
+
+  .hub-header {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+    color: white;
+    text-align: center;
+    padding: 2.5rem 1.5rem 2rem;
+  }
+  .hub-header h1 {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .hub-header .theme {
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin: 0.4rem 0 0.8rem;
+  }
+  .hub-header .description {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .section-btn {
+    border: none;
+    border-radius: var(--radius);
+    padding: 1.25rem 1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-align: center;
+    color: white;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+  }
+  .section-btn:active { transform: scale(0.96); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  .section-btn .btn-icon { font-size: 1.6rem; }
+  .section-btn.wide { grid-column: 1 / -1; }
+
+  /* Section pages */
+  .section-page {
+    display: none;
+    min-height: 100vh;
+    background: var(--gray-50);
+  }
+  .section-page.active { display: block; }
+
+  .page-header {
+    padding: 1.25rem 1.5rem 1rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    color: white;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.3); }
+  .page-header h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .page-content {
+    padding: 1.5rem;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+  }
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--gray-800);
+  }
+  .card p {
+    font-size: 0.9rem;
+    color: var(--gray-600);
+    line-height: 1.6;
+  }
+  .card .meta {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--navy);
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .meta-item {
+    background: var(--gray-100);
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+  }
+
+  .cal-btn {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.85rem;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .cal-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  .action-btn {
+    display: block;
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 0.85rem;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: white;
+    text-align: center;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  .action-btn:active { opacity: 0.85; transform: scale(0.98); }
+
+  .hub-footer {
+    text-align: center;
+    padding: 2rem 1.5rem 3rem;
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    border-top: 1px solid var(--gray-200);
+    margin-top: 1rem;
+  }
+  .hub-footer strong { color: var(--gray-800); }
+  .hub-footer a { color: var(--navy); text-decoration: none; }
+
+  .admin-trigger {
+    display: block;
+    text-align: center;
+    padding: 1rem;
+    color: transparent;
+    user-select: none;
+    cursor: default;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+  }
+
+  /* ===== ADMIN EDITOR ===== */
+  #admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 1000;
+    overflow-y: auto;
+  }
+  #admin-overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 1rem; }
+
+  .admin-panel {
+    background: white;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 700px;
+    margin: auto;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .admin-header {
+    background: var(--navy);
+    color: white;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .admin-header h2 { font-size: 1.1rem; font-weight: 700; }
+  .admin-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-tabs {
+    display: flex;
+    overflow-x: auto;
+    background: var(--gray-100);
+    border-bottom: 2px solid var(--gray-200);
+    scrollbar-width: none;
+  }
+  .admin-tabs::-webkit-scrollbar { display: none; }
+  .admin-tab {
+    padding: 0.75rem 1.1rem;
+    border: none;
+    background: none;
+    font-family: var(--font);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--gray-600);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.15s;
+  }
+  .admin-tab.active { color: var(--navy); border-bottom-color: var(--navy); background: white; }
+
+  .admin-body { padding: 1.5rem; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .field-group {
+    margin-bottom: 1.25rem;
+  }
+  .field-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray-600);
+    margin-bottom: 0.4rem;
+  }
+  .field-group input,
+  .field-group textarea,
+  .field-group select {
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.9rem;
+    color: var(--gray-800);
+    background: white;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .field-group input:focus,
+  .field-group textarea:focus,
+  .field-group select:focus { border-color: var(--navy); }
+  .field-group textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .session-block {
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .session-block h4 {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--navy);
+    margin-bottom: 0.75rem;
+  }
+
+  .section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+  }
+  .section-toggle label { font-size: 0.9rem; font-weight: 600; flex: 1; cursor: pointer; }
+  .section-toggle input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--navy); }
+
+  .color-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .color-row label { font-size: 0.8rem; color: var(--gray-600); flex: 1; }
+  .color-row input[type=color] { width: 40px; height: 32px; border: none; border-radius: 6px; cursor: pointer; padding: 2px; }
+
+  .admin-actions {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem 1.5rem;
+    border-top: 1px solid var(--gray-200);
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    flex: 1;
+    padding: 0.85rem 1rem;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    min-width: 140px;
+  }
+  .btn-primary:hover { background: var(--navy-dark); }
+  .btn-secondary {
+    flex: 1;
+    padding: 0.85rem 1rem;
+    background: var(--gray-100);
+    color: var(--gray-800);
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    min-width: 140px;
+  }
+  .btn-secondary:hover { background: var(--gray-200); }
+
+  .tip {
+    background: #eff6ff;
+    border-left: 3px solid #2563eb;
+    border-radius: 0 8px 8px 0;
+    padding: 0.75rem 1rem;
+    font-size: 0.82rem;
+    color: #1e40af;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .section-divider {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gray-600);
+    border-bottom: 1px solid var(--gray-200);
+    padding-bottom: 0.4rem;
+    margin: 1.25rem 0 1rem;
+  }
+
+  /* Announcements list */
+  .announce-item {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    align-items: flex-start;
+  }
+  .announce-item input {
+    flex: 1;
+    padding: 0.6rem 0.75rem;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .announce-item input:focus { border-color: var(--navy); }
+  .remove-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 1rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .add-btn {
+    background: var(--gray-100);
+    border: 1.5px dashed var(--gray-200);
+    border-radius: 8px;
+    padding: 0.6rem;
+    width: 100%;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    color: var(--gray-600);
+    cursor: pointer;
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+  .add-btn:hover { background: var(--gray-200); }
+
+  /* Resource links */
+  .resource-item {
+    background: var(--gray-50);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Icon picker */
+  .icon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+  .icon-opt {
+    width: 38px;
+    height: 38px;
+    border: 2px solid var(--gray-200);
+    border-radius: 8px;
+    background: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.1s, background 0.1s;
+  }
+  .icon-opt.selected { border-color: var(--navy); background: var(--gray-100); }
+
+  @media (max-width: 480px) {
+    .section-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 1rem; }
+    .field-row { grid-template-columns: 1fr; }
+    .admin-actions { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== EMPLOYEE VIEW ===================== -->
+<div id="employee-view">
+  <div id="home-page">
+    <div class="hub-header">
+      <h1 id="view-month-title">What's Happening in June</h1>
+      <div class="theme" id="view-theme">Strength · Safety · Awareness</div>
+      <p class="description" id="view-description">This June, we're focusing on how physical strength, mental bandwidth, and daily habits connect to keep you safe and operating at your best — both on and off the clock.</p>
+    </div>
+
+    <div class="section-grid" id="section-grid">
+      <!-- Buttons injected by JS -->
+    </div>
+
+    <div class="hub-footer">
+      <strong id="view-contact-name">Matthew Cyrus</strong> — Your Health Coach<br>
+      <a id="view-contact-email" href="mailto:matthew.cyrus@paligentech.com">matthew.cyrus@paligentech.com</a>
+      &nbsp;|&nbsp;
+      <a id="view-contact-phone" href="tel:4696366066">(469) 636-6066</a>
+    </div>
+
+    <div class="admin-trigger" id="admin-trigger" onclick="handleAdminTap()">· · ·</div>
+  </div>
+
+  <!-- ===== SECTION PAGES ===== -->
+  <div id="page-tableside" class="section-page">
+    <div class="page-header" id="ph-tableside">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2 id="view-tableside-title">Tableside Activity</h2>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <h3 id="view-tableside-activity-title">Tension Relief</h3>
+        <p id="view-tableside-desc">Neck tightness. Shoulder knots. Upper back tension. Stop by to learn a few simple techniques to apply targeted pressure using a Thera-Cane, and see how a massage hook can help you work on those stubborn spots yourself.</p>
+        <div class="meta">
+          <span class="meta-item" id="view-s1-label">📅 Tue, June 16 · Bldg. 7 Breakroom · 10:30–11:30am &amp; 2:30–3:30pm</span>
+          <span class="meta-item" id="view-s2-label">📅 Thu, June 18 · Bldg. 40 Breakroom · 10:30–11:30am &amp; 2:30–3:30pm</span>
+        </div>
+        <a id="cal-link" class="cal-btn" href="#" onclick="addToCalendar(event)">📅 Add to My Calendar</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-lunch" class="section-page">
+    <div class="page-header" id="ph-lunch">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2 id="view-lunch-title">Lunch &amp; Learn</h2>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <h3 id="view-lunch-event-title">Strength Reserve: Why It Matters More Than You Think</h3>
+        <p id="view-lunch-desc">Many of us do not notice our strength reserve disappearing until life starts feeling harder than it should. This is not about lifting heavy weights or becoming a "gym person." It is about understanding strength as one of the most practical forms of long-term health protection you have.</p>
+        <div class="meta">
+          <span class="meta-item" id="view-lunch-date">📅 Wednesday, June 24 · 11:00–11:20am</span>
+          <span class="meta-item" id="view-lunch-location">📍 Mezz. Conference Room A – Building 3</span>
+        </div>
+        <p style="margin-top:0.75rem;font-size:0.85rem;color:#475569;" id="view-lunch-rsvp-text">RSVP by Friday, June 19</p>
+        <a id="rsvp-link" class="action-btn" href="#" style="background:#0891b2;">✉️ RSVP Now</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-resources" class="section-page">
+    <div class="page-header" id="ph-resources">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2>Resources</h2>
+    </div>
+    <div class="page-content" id="resources-content">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <div id="page-coaching" class="section-page">
+    <div class="page-header" id="ph-coaching">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2>Health Coaching</h2>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <h3>1-on-1 Support to Focus on the Healthiest Next Step</h3>
+        <p id="view-coaching-desc">Health coaching gives you a confidential place to sort through what is going on and build a realistic plan that fits your schedule, your work, and your life. Action-oriented · Confidential.</p>
+        <a id="coaching-link" class="action-btn" href="#" style="background:#2563eb;">📆 Schedule Time with Me</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-safety" class="section-page">
+    <div class="page-header" id="ph-safety">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2 id="view-safety-title">National Safety Month</h2>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <h3 id="view-safety-headline">The connection between health, wellness and safety.</h3>
+        <p id="view-safety-desc">Physical and mental health come to work with us. Sleep, stress, pain, motivation, family concerns, financial pressure, medication changes, and exhaustion can all affect focus, communication, decision-making, and overall safety. Recognizing that connection is key for doing your best work. Schedule a session today to build a plan for your well-being.</p>
+        <p style="margin-top:0.75rem;font-size:0.85rem;font-weight:600;color:#475569;">Action-oriented · Confidential</p>
+        <a id="safety-link" class="action-btn" href="#" style="background:#dc2626;">📆 Schedule Time with Me</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-mens" class="section-page">
+    <div class="page-header" id="ph-mens">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2 id="view-mens-title">Men's Health Month</h2>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <h3 id="view-mens-headline">1-on-1 support to focus on the healthiest next step.</h3>
+        <p id="view-mens-desc">Men are often less likely to talk about health concerns, schedule preventive care, or ask for support early — but small steps now can prevent bigger problems later. Don't wait for an injury or burnout to address your well-being.</p>
+        <a id="mens-link" class="action-btn" href="#" style="background:#db2777;">📆 Schedule Time with Me</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-announcements" class="section-page">
+    <div class="page-header" id="ph-announcements">
+      <button class="back-btn" onclick="showHome()">&#8592;</button>
+      <h2>Quick Announcements</h2>
+    </div>
+    <div class="page-content">
+      <div class="card" id="announcements-list">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN OVERLAY ===================== -->
+<div id="admin-overlay">
+  <div class="admin-panel">
+    <div class="admin-header">
+      <h2>✏️ Monthly Content Editor</h2>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('tab-home', this)">🏠 Home</button>
+      <button class="admin-tab" onclick="switchTab('tab-tableside', this)">🗓 Tableside</button>
+      <button class="admin-tab" onclick="switchTab('tab-lunch', this)">⚡ Lunch &amp; Learn</button>
+      <button class="admin-tab" onclick="switchTab('tab-resources', this)">📄 Resources</button>
+      <button class="admin-tab" onclick="switchTab('tab-sections', this)">🎨 Sections</button>
+      <button class="admin-tab" onclick="switchTab('tab-contact', this)">📞 Contact</button>
+      <button class="admin-tab" onclick="switchTab('tab-announce', this)">📢 Announcements</button>
+    </div>
+
+    <div class="admin-body">
+
+      <!-- HOME TAB -->
+      <div id="tab-home" class="tab-panel active">
+        <div class="tip">These fields control the top banner on the home page — the big title, the tagline, and the description paragraph.</div>
+        <div class="field-group">
+          <label>Month Title (big heading)</label>
+          <input type="text" id="a-month-title" value="What's Happening in June">
+        </div>
+        <div class="field-group">
+          <label>Theme Line (small text under title)</label>
+          <input type="text" id="a-theme" value="Strength · Safety · Awareness">
+        </div>
+        <div class="field-group">
+          <label>Description Paragraph</label>
+          <textarea id="a-description">This June, we're focusing on how physical strength, mental bandwidth, and daily habits connect to keep you safe and operating at your best — both on and off the clock.</textarea>
+        </div>
+      </div>
+
+      <!-- TABLESIDE TAB -->
+      <div id="tab-tableside" class="tab-panel">
+        <div class="tip">The calendar event is what gets added to the employee's phone when they tap "Add to My Calendar." Keep the description short — it shows up in their calendar app.</div>
+        <div class="field-group">
+          <label>Section Title (shown on button)</label>
+          <input type="text" id="a-tableside-title" value="Tableside Activity">
+        </div>
+        <div class="field-group">
+          <label>Activity Name</label>
+          <input type="text" id="a-tableside-activity-title" value="Tension Relief">
+        </div>
+        <div class="field-group">
+          <label>Activity Description</label>
+          <textarea id="a-tableside-desc">Neck tightness. Shoulder knots. Upper back tension. Stop by to learn a few simple techniques to apply targeted pressure using a Thera-Cane, and see how a massage hook can help you work on those stubborn spots yourself.</textarea>
+        </div>
+
+        <div class="section-divider">Session 1</div>
+        <div class="session-block">
+          <div class="field-row">
+            <div class="field-group">
+              <label>Day &amp; Date</label>
+              <input type="text" id="a-s1-day" value="Tuesday, June 16">
+            </div>
+            <div class="field-group">
+              <label>Location</label>
+              <input type="text" id="a-s1-loc" value="Bldg. 7 Breakroom">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>Start Time (24hr, e.g. 10:30)</label>
+              <input type="text" id="a-s1-start" value="10:30">
+            </div>
+            <div class="field-group">
+              <label>End Time (24hr, e.g. 15:30)</label>
+              <input type="text" id="a-s1-end" value="15:30">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>Calendar Date (YYYYMMDD)</label>
+              <input type="text" id="a-s1-date" value="20260616">
+            </div>
+            <div class="field-group">
+              <label>Display Times</label>
+              <input type="text" id="a-s1-times" value="10:30–11:30am &amp; 2:30–3:30pm">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider">Session 2</div>
+        <div class="session-block">
+          <div class="field-row">
+            <div class="field-group">
+              <label>Day &amp; Date</label>
+              <input type="text" id="a-s2-day" value="Thursday, June 18">
+            </div>
+            <div class="field-group">
+              <label>Location</label>
+              <input type="text" id="a-s2-loc" value="Bldg. 40 Breakroom">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>Start Time (24hr)</label>
+              <input type="text" id="a-s2-start" value="10:30">
+            </div>
+            <div class="field-group">
+              <label>End Time (24hr)</label>
+              <input type="text" id="a-s2-end" value="15:30">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label>Calendar Date (YYYYMMDD)</label>
+              <input type="text" id="a-s2-date" value="20260618">
+            </div>
+            <div class="field-group">
+              <label>Display Times</label>
+              <input type="text" id="a-s2-times" value="10:30–11:30am &amp; 2:30–3:30pm">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider">Calendar Event (what goes into their phone)</div>
+        <div class="field-group">
+          <label>Event Title in Calendar</label>
+          <input type="text" id="a-cal-title" value="Tableside Activity: Tension Relief">
+        </div>
+        <div class="field-group">
+          <label>Calendar Location</label>
+          <input type="text" id="a-cal-loc" value="Bldg. 7 &amp; 40 Breakrooms">
+        </div>
+        <div class="field-group">
+          <label>Calendar Description (short note in their calendar)</label>
+          <textarea id="a-cal-desc" style="min-height:60px">Tue June 16 &amp; Thu June 18 — 10:30am &amp; 2:30pm. Stop by either session!</textarea>
+        </div>
+      </div>
+
+      <!-- LUNCH TAB -->
+      <div id="tab-lunch" class="tab-panel">
+        <div class="field-group">
+          <label>Section Title (button label)</label>
+          <input type="text" id="a-lunch-title" value="Lunch &amp; Learn">
+        </div>
+        <div class="field-group">
+          <label>Event Title</label>
+          <input type="text" id="a-lunch-event-title" value="Strength Reserve: Why It Matters More Than You Think">
+        </div>
+        <div class="field-group">
+          <label>Description</label>
+          <textarea id="a-lunch-desc">Many of us do not notice our strength reserve disappearing until life starts feeling harder than it should. This is not about lifting heavy weights or becoming a "gym person." It is about understanding strength as one of the most practical forms of long-term health protection you have.</textarea>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>Date &amp; Time</label>
+            <input type="text" id="a-lunch-date" value="Wednesday, June 24 · 11:00–11:20am">
+          </div>
+          <div class="field-group">
+            <label>Location</label>
+            <input type="text" id="a-lunch-location" value="Mezz. Conference Room A – Building 3">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label>RSVP Deadline Text</label>
+            <input type="text" id="a-lunch-rsvp-text" value="RSVP by Friday, June 19">
+          </div>
+          <div class="field-group">
+            <label>RSVP Email Address</label>
+            <input type="text" id="a-lunch-rsvp-email" value="matthew.cyrus@paligentech.com">
+          </div>
+        </div>
+      </div>
+
+      <!-- RESOURCES TAB -->
+      <div id="tab-resources" class="tab-panel">
+        <div class="tip">Add links to tip sheets, PDFs, or any web page. Employees see a button they can tap to open each resource directly.</div>
+        <div id="resources-admin-list"></div>
+        <button class="add-btn" onclick="addResource()">+ Add Resource</button>
+      </div>
+
+      <!-- SECTIONS TAB -->
+      <div id="tab-sections" class="tab-panel">
+        <div class="tip">Toggle sections on or off and change their button colors. Drag to reorder is coming — for now use the checkboxes to hide sections you don't need this month.</div>
+        <div id="sections-admin-list"></div>
+      </div>
+
+      <!-- CONTACT TAB -->
+      <div id="tab-contact" class="tab-panel">
+        <div class="field-group">
+          <label>Your Name</label>
+          <input type="text" id="a-contact-name" value="Matthew Cyrus">
+        </div>
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="text" id="a-contact-email" value="matthew.cyrus@paligentech.com">
+        </div>
+        <div class="field-group">
+          <label>Phone Number</label>
+          <input type="text" id="a-contact-phone" value="(469) 636-6066">
+        </div>
+        <div class="field-group">
+          <label>Coaching / Scheduling Link (optional — leave blank to use email)</label>
+          <input type="text" id="a-coaching-link" placeholder="https://calendly.com/yourlink">
+        </div>
+      </div>
+
+      <!-- ANNOUNCEMENTS TAB -->
+      <div id="tab-announce" class="tab-panel">
+        <div class="tip">These are the bullet points in the Quick Announcements section. Add, edit, or remove as needed each month.</div>
+        <div id="announce-list"></div>
+        <button class="add-btn" onclick="addAnnouncement()">+ Add Announcement</button>
+      </div>
+
+    </div><!-- /admin-body -->
+
+    <div class="admin-actions">
+      <button class="btn-secondary" onclick="previewChanges()">👁 Preview Changes</button>
+      <button class="btn-primary" onclick="saveAndDownload()">💾 Save &amp; Download</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA MODEL =====================
+const DATA = {
+  monthTitle: "What's Happening in June",
+  theme: "Strength · Safety · Awareness",
+  description: "This June, we're focusing on how physical strength, mental bandwidth, and daily habits connect to keep you safe and operating at your best — both on and off the clock.",
+  tableside: {
+    title: "Tableside Activity",
+    activityTitle: "Tension Relief",
+    desc: "Neck tightness. Shoulder knots. Upper back tension. Stop by to learn a few simple techniques to apply targeted pressure using a Thera-Cane, and see how a massage hook can help you work on those stubborn spots yourself.",
+    s1Day: "Tuesday, June 16", s1Loc: "Bldg. 7 Breakroom", s1Start: "10:30", s1End: "15:30", s1Date: "20260616", s1Times: "10:30–11:30am & 2:30–3:30pm",
+    s2Day: "Thursday, June 18", s2Loc: "Bldg. 40 Breakroom", s2Start: "10:30", s2End: "15:30", s2Date: "20260618", s2Times: "10:30–11:30am & 2:30–3:30pm",
+    calTitle: "Tableside Activity: Tension Relief",
+    calLoc: "Bldg. 7 & 40 Breakrooms",
+    calDesc: "Tue June 16 & Thu June 18 — 10:30am & 2:30pm. Stop by either session!"
+  },
+  lunch: {
+    title: "Lunch & Learn",
+    eventTitle: "Strength Reserve: Why It Matters More Than You Think",
+    desc: "Many of us do not notice our strength reserve disappearing until life starts feeling harder than it should. This is not about lifting heavy weights or becoming a \"gym person.\" It is about understanding strength as one of the most practical forms of long-term health protection you have.",
+    date: "Wednesday, June 24 · 11:00–11:20am",
+    location: "Mezz. Conference Room A – Building 3",
+    rsvpText: "RSVP by Friday, June 19",
+    rsvpEmail: "matthew.cyrus@paligentech.com"
+  },
+  contact: {
+    name: "Matthew Cyrus",
+    email: "matthew.cyrus@paligentech.com",
+    phone: "(469) 636-6066",
+    coachingLink: ""
+  },
+  resources: [
+    { title: "10 Ways to Support Your Physical and Mental Health", desc: "Practical tips you can start today.", url: "" },
+    { title: "Heat Adaptation Guide", desc: "Staying safe and strong in the heat.", url: "" }
+  ],
+  announcements: [
+    "Night at the Ballpark: Sat, June 6. Tickets going fast! Max 6 per employee.",
+    "Q3 Wellness Preview: Look out for Heat Adaptation tableside activities coming in July.",
+    "Suggestion Box: Drop your wellness ideas in the breakroom boxes anytime."
+  ],
+  sections: [
+    { id: "tableside", label: "Tableside Activity", icon: "🗓", color: "#6c3fc5", active: true },
+    { id: "lunch", label: "Lunch & Learn", icon: "⚡", color: "#0891b2", active: true },
+    { id: "resources", label: "Resources", icon: "📄", color: "#059669", active: true },
+    { id: "coaching", label: "Health Coaching", icon: "💙", color: "#2563eb", active: true },
+    { id: "safety", label: "National Safety Month", icon: "🛡", color: "#dc2626", active: true },
+    { id: "mens", label: "Men's Health Month", icon: "❤️", color: "#db2777", active: true },
+    { id: "announcements", label: "Quick Announcements", icon: "📢", color: "#d97706", active: true }
+  ]
+};
+
+// ===================== RENDER EMPLOYEE VIEW =====================
+function renderView() {
+  document.getElementById('view-month-title').textContent = DATA.monthTitle;
+  document.getElementById('view-theme').textContent = DATA.theme;
+  document.getElementById('view-description').textContent = DATA.description;
+
+  // Section buttons
+  const grid = document.getElementById('section-grid');
+  grid.innerHTML = '';
+  const active = DATA.sections.filter(s => s.active);
+  active.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'section-btn' + (active.length % 2 !== 0 && i === active.length - 1 ? ' wide' : '');
+    btn.style.background = `linear-gradient(135deg, ${s.color} 0%, ${adjustColor(s.color, -20)} 100%)`;
+    btn.innerHTML = `<span class="btn-icon">${s.icon}</span>${s.label}`;
+    btn.onclick = () => showPage(s.id);
+    grid.appendChild(btn);
+  });
+
+  // Tableside
+  document.getElementById('view-tableside-title').textContent = DATA.tableside.title;
+  document.getElementById('view-tableside-activity-title').textContent = DATA.tableside.activityTitle;
+  document.getElementById('view-tableside-desc').textContent = DATA.tableside.desc;
+  document.getElementById('view-s1-label').innerHTML = `📅 ${DATA.tableside.s1Day} · ${DATA.tableside.s1Loc} · ${DATA.tableside.s1Times}`;
+  document.getElementById('view-s2-label').innerHTML = `📅 ${DATA.tableside.s2Day} · ${DATA.tableside.s2Loc} · ${DATA.tableside.s2Times}`;
+
+  // Page header colors
+  const colorMap = {};
+  DATA.sections.forEach(s => colorMap[s.id] = s.color);
+  ['tableside','lunch','resources','coaching','safety','mens','announcements'].forEach(id => {
+    const ph = document.getElementById('ph-' + id);
+    if (ph && colorMap[id]) ph.style.background = `linear-gradient(135deg, ${colorMap[id]}, ${adjustColor(colorMap[id], -20)})`;
+  });
+
+  // Lunch
+  document.getElementById('view-lunch-title').textContent = DATA.lunch.title;
+  document.getElementById('view-lunch-event-title').textContent = DATA.lunch.eventTitle;
+  document.getElementById('view-lunch-desc').textContent = DATA.lunch.desc;
+  document.getElementById('view-lunch-date').textContent = '📅 ' + DATA.lunch.date;
+  document.getElementById('view-lunch-location').textContent = '📍 ' + DATA.lunch.location;
+  document.getElementById('view-lunch-rsvp-text').textContent = DATA.lunch.rsvpText;
+  document.getElementById('rsvp-link').href = 'mailto:' + DATA.lunch.rsvpEmail + '?subject=RSVP: ' + encodeURIComponent(DATA.lunch.eventTitle);
+
+  // Resources
+  const rc = document.getElementById('resources-content');
+  rc.innerHTML = '';
+  DATA.resources.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<h3>${r.title}</h3><p>${r.desc}</p>` +
+      (r.url ? `<a href="${r.url}" target="_blank" class="action-btn" style="background:#059669;margin-top:0.75rem;display:block;color:white;text-decoration:none;padding:0.85rem;border-radius:10px;font-weight:700;text-align:center;">📎 Open Resource</a>` : '');
+    rc.appendChild(card);
+  });
+
+  // Coaching
+  const cl = DATA.contact.coachingLink || ('mailto:' + DATA.contact.email + '?subject=Schedule Health Coaching');
+  document.getElementById('coaching-link').href = cl;
+  document.getElementById('safety-link').href = cl;
+  document.getElementById('mens-link').href = cl;
+
+  // Contact footer
+  document.getElementById('view-contact-name').textContent = DATA.contact.name;
+  const emailEl = document.getElementById('view-contact-email');
+  emailEl.textContent = DATA.contact.email;
+  emailEl.href = 'mailto:' + DATA.contact.email;
+  const phoneEl = document.getElementById('view-contact-phone');
+  phoneEl.textContent = DATA.contact.phone;
+  phoneEl.href = 'tel:' + DATA.contact.phone.replace(/\D/g,'');
+
+  // Announcements
+  const al = document.getElementById('announcements-list');
+  al.innerHTML = '<h3 style="margin-bottom:0.75rem">Quick Announcements</h3>';
+  DATA.announcements.forEach(a => {
+    const p = document.createElement('p');
+    p.style.cssText = 'font-size:0.9rem;color:#475569;margin-bottom:0.5rem;padding-left:1rem;border-left:3px solid #e2e8f0;';
+    p.textContent = a;
+    al.appendChild(p);
+  });
+}
+
+function adjustColor(hex, amount) {
+  const num = parseInt(hex.replace('#',''), 16);
+  const r = Math.max(0, Math.min(255, (num >> 16) + amount));
+  const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + amount));
+  const b = Math.max(0, Math.min(255, (num & 0xff) + amount));
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+
+// ===================== NAVIGATION =====================
+function showPage(id) {
+  document.getElementById('home-page').style.display = 'none';
+  document.querySelectorAll('.section-page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) { page.classList.add('active'); window.scrollTo(0,0); }
+}
+function showHome() {
+  document.getElementById('home-page').style.display = 'block';
+  document.querySelectorAll('.section-page').forEach(p => p.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+
+// ===================== CALENDAR =====================
+function addToCalendar(e) {
+  e.preventDefault();
+  const d = DATA.tableside;
+  const pad = n => String(n).padStart(2,'0');
+  function toICSTime(dateStr, timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    return dateStr + 'T' + pad(h) + pad(m) + '00';
+  }
+  const ics = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Wellness Hub//EN',
+    'BEGIN:VEVENT',
+    'SUMMARY:' + d.calTitle,
+    'LOCATION:' + d.calLoc,
+    'DTSTART:' + toICSTime(d.s1Date, d.s1Start),
+    'DTEND:' + toICSTime(d.s1Date, d.s1End),
+    'DESCRIPTION:' + d.calDesc.replace(/\n/g,'\\n'),
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'tableside-activity.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// ===================== ADMIN PANEL =====================
+let adminTapCount = 0, adminTapTimer = null;
+function handleAdminTap() {
+  adminTapCount++;
+  clearTimeout(adminTapTimer);
+  adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
+  if (adminTapCount >= 5) { adminTapCount = 0; openAdmin(); }
+}
+
+function openAdmin() {
+  populateAdminFields();
+  document.getElementById('admin-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeAdmin() {
+  document.getElementById('admin-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function populateAdminFields() {
+  document.getElementById('a-month-title').value = DATA.monthTitle;
+  document.getElementById('a-theme').value = DATA.theme;
+  document.getElementById('a-description').value = DATA.description;
+  const t = DATA.tableside;
+  document.getElementById('a-tableside-title').value = t.title;
+  document.getElementById('a-tableside-activity-title').value = t.activityTitle;
+  document.getElementById('a-tableside-desc').value = t.desc;
+  document.getElementById('a-s1-day').value = t.s1Day; document.getElementById('a-s1-loc').value = t.s1Loc;
+  document.getElementById('a-s1-start').value = t.s1Start; document.getElementById('a-s1-end').value = t.s1End;
+  document.getElementById('a-s1-date').value = t.s1Date; document.getElementById('a-s1-times').value = t.s1Times;
+  document.getElementById('a-s2-day').value = t.s2Day; document.getElementById('a-s2-loc').value = t.s2Loc;
+  document.getElementById('a-s2-start').value = t.s2Start; document.getElementById('a-s2-end').value = t.s2End;
+  document.getElementById('a-s2-date').value = t.s2Date; document.getElementById('a-s2-times').value = t.s2Times;
+  document.getElementById('a-cal-title').value = t.calTitle;
+  document.getElementById('a-cal-loc').value = t.calLoc;
+  document.getElementById('a-cal-desc').value = t.calDesc;
+  const l = DATA.lunch;
+  document.getElementById('a-lunch-title').value = l.title;
+  document.getElementById('a-lunch-event-title').value = l.eventTitle;
+  document.getElementById('a-lunch-desc').value = l.desc;
+  document.getElementById('a-lunch-date').value = l.date;
+  document.getElementById('a-lunch-location').value = l.location;
+  document.getElementById('a-lunch-rsvp-text').value = l.rsvpText;
+  document.getElementById('a-lunch-rsvp-email').value = l.rsvpEmail;
+  document.getElementById('a-contact-name').value = DATA.contact.name;
+  document.getElementById('a-contact-email').value = DATA.contact.email;
+  document.getElementById('a-contact-phone').value = DATA.contact.phone;
+  document.getElementById('a-coaching-link').value = DATA.contact.coachingLink || '';
+  renderResourcesAdmin();
+  renderSectionsAdmin();
+  renderAnnouncementsAdmin();
+}
+
+function collectAdminFields() {
+  DATA.monthTitle = document.getElementById('a-month-title').value;
+  DATA.theme = document.getElementById('a-theme').value;
+  DATA.description = document.getElementById('a-description').value;
+  const t = DATA.tableside;
+  t.title = document.getElementById('a-tableside-title').value;
+  t.activityTitle = document.getElementById('a-tableside-activity-title').value;
+  t.desc = document.getElementById('a-tableside-desc').value;
+  t.s1Day = document.getElementById('a-s1-day').value; t.s1Loc = document.getElementById('a-s1-loc').value;
+  t.s1Start = document.getElementById('a-s1-start').value; t.s1End = document.getElementById('a-s1-end').value;
+  t.s1Date = document.getElementById('a-s1-date').value; t.s1Times = document.getElementById('a-s1-times').value;
+  t.s2Day = document.getElementById('a-s2-day').value; t.s2Loc = document.getElementById('a-s2-loc').value;
+  t.s2Start = document.getElementById('a-s2-start').value; t.s2End = document.getElementById('a-s2-end').value;
+  t.s2Date = document.getElementById('a-s2-date').value; t.s2Times = document.getElementById('a-s2-times').value;
+  t.calTitle = document.getElementById('a-cal-title').value;
+  t.calLoc = document.getElementById('a-cal-loc').value;
+  t.calDesc = document.getElementById('a-cal-desc').value;
+  const l = DATA.lunch;
+  l.title = document.getElementById('a-lunch-title').value;
+  l.eventTitle = document.getElementById('a-lunch-event-title').value;
+  l.desc = document.getElementById('a-lunch-desc').value;
+  l.date = document.getElementById('a-lunch-date').value;
+  l.location = document.getElementById('a-lunch-location').value;
+  l.rsvpText = document.getElementById('a-lunch-rsvp-text').value;
+  l.rsvpEmail = document.getElementById('a-lunch-rsvp-email').value;
+  DATA.contact.name = document.getElementById('a-contact-name').value;
+  DATA.contact.email = document.getElementById('a-contact-email').value;
+  DATA.contact.phone = document.getElementById('a-contact-phone').value;
+  DATA.contact.coachingLink = document.getElementById('a-coaching-link').value;
+  // Resources
+  DATA.resources = [];
+  document.querySelectorAll('.res-item').forEach(el => {
+    DATA.resources.push({
+      title: el.querySelector('.res-title').value,
+      desc: el.querySelector('.res-desc').value,
+      url: el.querySelector('.res-url').value
+    });
+  });
+  // Announcements
+  DATA.announcements = [];
+  document.querySelectorAll('.ann-input').forEach(el => {
+    if (el.value.trim()) DATA.announcements.push(el.value.trim());
+  });
+  // Sections
+  document.querySelectorAll('.sec-row').forEach(el => {
+    const id = el.dataset.id;
+    const sec = DATA.sections.find(s => s.id === id);
+    if (sec) {
+      sec.active = el.querySelector('.sec-active').checked;
+      sec.color = el.querySelector('.sec-color').value;
+      sec.icon = el.querySelector('.sec-icon').value;
+      sec.label = el.querySelector('.sec-label').value;
+    }
+  });
+}
+
+function previewChanges() {
+  collectAdminFields();
+  renderView();
+  closeAdmin();
+}
+
+function saveAndDownload() {
+  collectAdminFields();
+  renderView();
+  const dataStr = JSON.stringify(DATA);
+  const html = document.documentElement.outerHTML;
+  const updated = html.replace(
+    /const DATA = \{[\s\S]*?\};\s*\/\/ ===== RENDER/,
+    'const DATA = ' + dataStr + ';\n\n// ===== RENDER'
+  );
+  const blob = new Blob([updated], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'wellness-hub-' + new Date().toISOString().slice(0,7) + '.html';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  closeAdmin();
+}
+
+// ===================== DYNAMIC ADMIN LISTS =====================
+function renderResourcesAdmin() {
+  const list = document.getElementById('resources-admin-list');
+  list.innerHTML = '';
+  DATA.resources.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'resource-item res-item';
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+        <span style="font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#6c3fc5">Resource ${i+1}</span>
+        <button class="remove-btn" onclick="removeResource(${i})">✕</button>
+      </div>
+      <div class="field-group"><label>Title</label><input class="res-title" type="text" value="${r.title}"></div>
+      <div class="field-group"><label>Short Description</label><input class="res-desc" type="text" value="${r.desc}"></div>
+      <div class="field-group"><label>Link URL (optional)</label><input class="res-url" type="text" value="${r.url}" placeholder="https://..."></div>
+    `;
+    list.appendChild(div);
+  });
+}
+function addResource() {
+  DATA.resources.push({ title: 'New Resource', desc: '', url: '' });
+  renderResourcesAdmin();
+}
+function removeResource(i) {
+  DATA.resources.splice(i, 1);
+  renderResourcesAdmin();
+}
+
+function renderAnnouncementsAdmin() {
+  const list = document.getElementById('announce-list');
+  list.innerHTML = '';
+  DATA.announcements.forEach((a, i) => {
+    const div = document.createElement('div');
+    div.className = 'announce-item';
+    div.innerHTML = `<input class="ann-input" type="text" value="${a.replace(/"/g,'&quot;')}"><button class="remove-btn" onclick="removeAnnouncement(${i})">✕</button>`;
+    list.appendChild(div);
+  });
+}
+function addAnnouncement() {
+  DATA.announcements.push('');
+  renderAnnouncementsAdmin();
+  const inputs = document.querySelectorAll('.ann-input');
+  inputs[inputs.length-1].focus();
+}
+function removeAnnouncement(i) {
+  DATA.announcements.splice(i, 1);
+  renderAnnouncementsAdmin();
+}
+
+function renderSectionsAdmin() {
+  const list = document.getElementById('sections-admin-list');
+  list.innerHTML = '';
+  DATA.sections.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'sec-row';
+    div.dataset.id = s.id;
+    div.style.cssText = 'background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:0.75rem;margin-bottom:0.5rem';
+    div.innerHTML = `
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem">
+        <input type="checkbox" class="sec-active" ${s.active ? 'checked' : ''} style="width:18px;height:18px;accent-color:#1a2b5e;cursor:pointer">
+        <input class="sec-label" type="text" value="${s.label}" style="flex:1;padding:0.4rem 0.6rem;border:1.5px solid #e2e8f0;border-radius:6px;font-family:inherit;font-size:0.88rem;font-weight:600">
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        <div style="flex:1">
+          <label style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;display:block;margin-bottom:0.25rem">Icon (emoji)</label>
+          <input class="sec-icon" type="text" value="${s.icon}" style="width:60px;padding:0.4rem;border:1.5px solid #e2e8f0;border-radius:6px;font-size:1.1rem;text-align:center">
+        </div>
+        <div style="flex:1">
+          <label style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;display:block;margin-bottom:0.25rem">Button Color</label>
+          <input class="sec-color" type="color" value="${s.color}" style="width:50px;height:36px;border:none;border-radius:6px;cursor:pointer;padding:2px">
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+// ===================== INIT =====================
+renderView();
+</script>
+</body>
+</html>
